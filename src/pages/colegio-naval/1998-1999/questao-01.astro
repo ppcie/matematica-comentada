@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { Content } from '../../../content/questao-01.md';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="Questão 01 — Incentro e baricentro">
+  <nav class="crumb"><a href={`${base}/`}>Biblioteca</a> / Colégio Naval 1998/1999 / Questão 01</nav>
+  <article class="paper">
+    <p class="eyebrow">Questão 01 de 20 · Geometria plana</p>
+    <h1>Incentro e baricentro</h1>
+    <p class="lead">Relações métricas no triângulo isósceles.</p>
+    <figure class="figure"><img src={`${base}/diagramas/questao-01.svg`} alt="Triângulo isósceles de lados 5, 5 e 8, altura 3. Incentro I e baricentro G sobre a altura." width="520" height="330"/><figcaption>Representação geométrica proporcional. I e G pertencem ao eixo de simetria.</figcaption></figure>
+    <Content />
+    <h2>Laboratório interativo</h2>
+    <section class="lab" id="lab">
+      <p>Fixe a base em 8 cm e varie os lados iguais. Observe a posição dos centros e a distância entre eles.</p>
+      <label for="lado">Lado igual: <output id="lado-out">5,0 cm</output></label>
+      <input id="lado" type="range" min="4.2" max="10" step="0.1" value="5" />
+      <svg id="lab-svg" viewBox="0 0 340 270" role="img" aria-label="Triângulo isósceles variável com incentro e baricentro">
+        <polygon id="tri" fill="#e3edf7" stroke="#225c91" stroke-width="2"/>
+        <line id="altura" stroke="#526577" stroke-dasharray="4 4"/>
+        <circle id="incircle" fill="none" stroke="#08766c" stroke-width="1.5"/>
+        <circle id="i" r="4" fill="#08766c"/><circle id="g" r="4" fill="#225c91"/>
+        <text id="it" fill="#08766c" font-size="13">I</text><text id="gt" fill="#225c91" font-size="13">G</text>
+        <text x="170" y="263" text-anchor="middle" fill="#14283b" font-size="12">Base = 8 cm</text>
+      </svg>
+      <p>Altura: <output id="h-out"></output> · Raio: <output id="r-out"></output> · Distância IG: <output id="ig-out" aria-live="polite"></output></p>
+      <button id="reset" type="button">Restaurar questão original</button>
+    </section>
+    <h2>Conclusão</h2><p>O problema exige reconhecer a simetria e calcular duas posições sobre a mesma reta, em vez de recorrer a coordenadas complicadas. Esse princípio também ajuda a simplificar problemas de geometria aplicada.</p>
+    <p><small>Versão piloto reconstruída a partir dos dados da resolução da conversa; não é uma transcrição integral auditada. <a href="https://editoraaljebr.wordpress.com/wp-content/uploads/2014/02/1998.pdf">Reprodução da prova utilizada como referência.</a></small></p>
+  </article>
+</Base>
+<script>
+const input = document.querySelector<HTMLInputElement>('#lado')!;
+const fmt = (x: number, digits=3) => x.toLocaleString('pt-BR',{minimumFractionDigits:digits===1?1:0,maximumFractionDigits:digits}) + ' cm';
+function update(){
+ const a=Number(input.value), b=8, h=Math.sqrt(a*a-b*b/4), r=b*h/(2*a+b), g=h/3;
+ const k=Math.min(32,220/h), y=244, x=170;
+ const set=(id:string, attrs:Record<string,string|number>)=>{const el=document.getElementById(id)!;for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,String(value));};
+ set('tri',{points:`${x-b*k/2},${y} ${x},${y-h*k} ${x+b*k/2},${y}`});
+ set('altura',{x1:x,x2:x,y1:y,y2:y-h*k});
+ set('incircle',{cx:x,cy:y-r*k,r:r*k});set('i',{cx:x,cy:y-r*k});set('g',{cx:x,cy:y-g*k});
+ set('it',{x:x+9,y:y-r*k-6});set('gt',{x:x-18,y:y-g*k+5});
+ for(const [id,value,digits] of [['lado-out',a,1],['h-out',h,3],['r-out',r,3],['ig-out',Math.abs(r-g),3]] as const){document.getElementById(id)!.textContent=fmt(value,digits);}
+}
+input.addEventListener('input',update);document.querySelector('#reset')!.addEventListener('click',()=>{input.value='5';update();});update();
+</script>
