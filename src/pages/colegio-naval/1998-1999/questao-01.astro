@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import { Content } from '../../../content/questao-01.md';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import NavegacaoQuestoes from '../../../components/NavegacaoQuestoes.astro';
 ---
 <Base title="Questão 01 — Incentro e baricentro">
   <nav class="crumb"><a href={`${base}/`}>Biblioteca</a> / Colégio Naval 1998/1999 / Questão 01</nav>
@@ -30,6 +31,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <h2>Conclusão</h2><p>O problema exige reconhecer a simetria e calcular duas posições sobre a mesma reta, em vez de recorrer a coordenadas complicadas. Esse princípio também ajuda a simplificar problemas de geometria aplicada.</p>
     <p><small>Versão piloto reconstruída a partir dos dados da resolução da conversa; não é uma transcrição integral auditada. <a href="https://editoraaljebr.wordpress.com/wp-content/uploads/2014/02/1998.pdf">Reprodução da prova utilizada como referência.</a></small></p>
   </article>
+  <NavegacaoQuestoes atual={1} disponiveis={2} />
 </Base>
 <script>
 const input = document.querySelector<HTMLInputElement>('#lado')!;

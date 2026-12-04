@@ -1,0 +1,35 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { Content } from '../../../content/questao-02.md';
+import SimuladorRadicais from '../../../components/SimuladorRadicais.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import NavegacaoQuestoes from '../../../components/NavegacaoQuestoes.astro';
+---
+
+<Base title="Questão 02 — Radiciação e racionalização">
+
+  <nav class="crumb">
+    <a href={`${base}/`}>Biblioteca</a>
+    / Colégio Naval 1998/1999 / Questão 02
+  </nav>
+
+  <article class="paper">
+
+    <p class="eyebrow">Questão 02 de 20 · Álgebra</p>
+
+    <h1>Radiciação e racionalização</h1>
+
+    <p class="lead">
+      Propriedades dos radicais e racionalização de denominadores.
+    </p>
+
+    <Content />
+
+    <SimuladorRadicais />
+
+    <NavegacaoQuestoes atual={2} disponiveis={2} />
+
+  </article>
+
+</Base>

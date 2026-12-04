@@ -1,0 +1,386 @@
+<section id="lab-radicais" class="laboratorio">
+
+  <small>LABORATÓRIO DE MATEMÁTICA</small>
+
+  <h2>Explorando a racionalização</h2>
+
+  <p>Altere os radicandos e observe o resultado.</p>
+
+  <div class="expressao" id="expressao"></div>
+
+  <div class="controle">
+    <label for="rad-a">
+      Radicando a
+      <output id="valor-a">5</output>
+    </label>
+    <input type="range" id="rad-a"
+           min="1" max="20" step="1" value="5" />
+  </div>
+
+  <div class="controle">
+    <label for="rad-b">
+      Radicando b
+      <output id="valor-b">3</output>
+    </label>
+    <input type="range" id="rad-b"
+           min="1" max="20" step="1" value="3" />
+  </div>
+
+  <div class="controle">
+    <label for="rad-c">
+      Radicando c
+      <output id="valor-c">2</output>
+    </label>
+    <input type="range" id="rad-c"
+           min="1" max="20" step="1" value="2" />
+  </div>
+
+  <div id="aviso" class="aviso" hidden>
+    Expressão indefinida: o denominador da primeira
+    fração é igual a zero.
+  </div>
+
+  <div id="painel-resultados">
+
+    <h3>Expressão racionalizada</h3>
+
+    <div class="expressao" id="racionalizada"></div>
+
+    <div class="resultados">
+
+      <div class="resultado">
+        <small>Primeira parcela</small>
+        <strong id="parcela-1">0</strong>
+      </div>
+
+      <div class="resultado">
+        <small>Segunda parcela</small>
+        <strong id="parcela-2">0</strong>
+      </div>
+
+    </div>
+
+    <svg viewBox="0 0 680 160"
+         xmlns="http://www.w3.org/2000/svg"
+         role="img"
+         aria-label="Reta numérica interativa">
+
+      <rect width="680" height="160"
+            rx="10" fill="#f1f5f9" />
+
+      <path d="M25 90 H655 L645 84 M655 90 L645 96"
+            fill="none"
+            stroke="#334155"
+            stroke-width="2" />
+
+      <g id="marcacoes"></g>
+
+      <line id="linha-indicadora"
+            x1="0" y1="40" x2="0" y2="90"
+            stroke="#d97706"
+            stroke-dasharray="5 4"
+            stroke-width="2" />
+
+      <circle id="ponto-resultado"
+              cx="0" cy="90" r="7"
+              fill="#d97706" />
+
+      <text id="texto-resultado"
+            x="0" y="28"
+            font-size="20"
+            font-weight="bold"
+            text-anchor="middle"
+            fill="#d97706">
+      </text>
+
+    </svg>
+
+    <div class="resultado-final">
+      <small>RESULTADO FINAL</small>
+      <strong id="resultado-final">0</strong>
+    </div>
+
+  </div>
+
+  <button id="restaurar" type="button">
+    Restaurar valores da questão
+  </button>
+
+</section>
+
+<script>
+  import katex from 'katex';
+
+  const aInput = document.querySelector<HTMLInputElement>('#rad-a')!;
+  const bInput = document.querySelector<HTMLInputElement>('#rad-b')!;
+  const cInput = document.querySelector<HTMLInputElement>('#rad-c')!;
+
+  const formatar = (valor: number) =>
+    valor.toLocaleString('pt-BR', {
+      maximumFractionDigits: 4
+    });
+
+  function escrever(id: string, texto: string) {
+    document.getElementById(id)!.textContent = texto;
+  }
+
+  function renderizar(id: string, formula: string) {
+    katex.render(formula, document.getElementById(id)!, {
+      displayMode: true,
+      throwOnError: false
+    });
+  }
+
+  function atualizar() {
+
+    const a = Number(aInput.value);
+    const b = Number(bInput.value);
+    const c = Number(cInput.value);
+
+    escrever('valor-a', String(a));
+    escrever('valor-b', String(b));
+    escrever('valor-c', String(c));
+
+    renderizar(
+      'expressao',
+      String.raw`X=\frac{2}{\sqrt{${a}}-\sqrt{${b}}}
+      -\frac{2}{\sqrt[3]{${c}}}`
+    );
+
+    const aviso = document.getElementById('aviso')!;
+    const painel = document.getElementById('painel-resultados')!;
+
+    // Verifica divisão por zero
+    if (a === b) {
+      aviso.hidden = false;
+      painel.hidden = true;
+      return;
+    }
+
+    aviso.hidden = true;
+    painel.hidden = false;
+
+    // Calcula as duas parcelas
+    const parcela1 = 2 / (Math.sqrt(a) - Math.sqrt(b));
+    const parcela2 = 2 / Math.cbrt(c);
+
+    const resultado = parcela1 - parcela2;
+
+    // Apresenta a expressão racionalizada
+    renderizar(
+      'racionalizada',
+      String.raw`X=\frac{2(\sqrt{${a}}+\sqrt{${b}})}{${a-b}}
+      -\frac{2\sqrt[3]{${c*c}}}{${c}}`
+    );
+
+    escrever('parcela-1', formatar(parcela1));
+    escrever('parcela-2', formatar(parcela2));
+
+    escrever(
+      'resultado-final',
+      'X ≈ ' + formatar(resultado)
+    );
+
+    // Define automaticamente a escala da reta
+    const minimo = Math.min(0, Math.floor(resultado) - 1);
+
+    const passo = Math.max(
+      2,
+      Math.ceil(
+        (Math.max(10, Math.ceil(resultado) + 1) - minimo) / 5
+      )
+    );
+
+    const maximo = minimo + 5 * passo;
+
+    // Converte coordenada matemática em SVG
+    const converterX = (valor: number) =>
+      40 + (valor - minimo) / (maximo - minimo) * 600;
+
+    // Cria as marcações da reta
+    let marcacoes = '';
+
+    for (let i = 0; i <= 5; i++) {
+
+      const valor = minimo + i * passo;
+      const posicao = converterX(valor);
+
+      marcacoes += `
+        <line x1="${posicao}" y1="82"
+              x2="${posicao}" y2="98"
+              stroke="#334155" stroke-width="2" />
+
+        <text x="${posicao}" y="125"
+              text-anchor="middle"
+              font-size="18" fill="#334155">
+          ${valor}
+        </text>
+      `;
+    }
+
+    document.getElementById('marcacoes')!.innerHTML = marcacoes;
+
+    // Atualiza a posição do ponto
+    const posicao = converterX(resultado);
+
+    document.getElementById('ponto-resultado')!
+      .setAttribute('cx', String(posicao));
+
+    const linha = document.getElementById('linha-indicadora')!;
+
+    linha.setAttribute('x1', String(posicao));
+    linha.setAttribute('x2', String(posicao));
+
+    const texto = document.getElementById('texto-resultado')!;
+
+    texto.setAttribute(
+      'x',
+      String(Math.max(95, Math.min(585, posicao)))
+    );
+
+    texto.textContent = 'X ≈ ' + formatar(resultado);
+  }
+
+  // Detecta alterações nos controles
+  aInput.addEventListener('input', atualizar);
+  bInput.addEventListener('input', atualizar);
+  cInput.addEventListener('input', atualizar);
+
+  // Restaura a configuração original
+  document.getElementById('restaurar')!
+    .addEventListener('click', () => {
+
+      aInput.value = '5';
+      bInput.value = '3';
+      cInput.value = '2';
+
+      atualizar();
+    });
+
+  // Executa quando a página é carregada
+  atualizar();
+
+</script>
+
+<style>
+
+  .laboratorio {
+    margin: 32px 0;
+    padding: 24px;
+    border: 1px solid #dbe3ea;
+    border-radius: 16px;
+    background: #f8fafc;
+    color: #10263e;
+  }
+
+  .laboratorio small {
+    color: #64748b;
+    letter-spacing: 0.5px;
+  }
+
+  .expressao {
+    padding: 12px;
+    margin: 16px 0;
+    background: white;
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+
+  .controle {
+    margin: 20px 0;
+  }
+
+  .controle label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  .controle output {
+    color: #0d766e;
+    font-size: 20px;
+    font-weight: bold;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #0d766e;
+    cursor: pointer;
+  }
+
+  .resultados {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .resultado {
+    background: white;
+    padding: 16px;
+    border: 1px solid #dbe3ea;
+    border-radius: 10px;
+  }
+
+  .resultado strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 25px;
+    color: #225c85;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 24px auto;
+  }
+
+  .resultado-final {
+    background: #e6f4ef;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .resultado-final strong {
+    display: block;
+    font-size: 30px;
+    color: #0d766e;
+  }
+
+  .aviso {
+    background: #fff7ed;
+    color: #9a3412;
+    padding: 16px;
+    border-radius: 10px;
+    margin: 16px 0;
+  }
+
+  button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    color: #10263e;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #e2e8f0;
+  }
+
+  @media (max-width: 480px) {
+    .laboratorio {
+      padding: 14px;
+    }
+
+    .resultados {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>

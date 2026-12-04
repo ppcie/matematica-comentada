@@ -1,0 +1,139 @@
+---
+interface Props {
+  atual: number;
+  total?: number;
+  disponiveis: number;
+}
+
+const {
+  atual,
+  total = 20,
+  disponiveis
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const formatar = (n: number) =>
+  String(n).padStart(2, '0');
+
+const endereco = (n: number) =>
+  `${base}/colegio-naval/1998-1999/questao-${formatar(n)}/`;
+---
+
+<nav class="navegacao" aria-label="Navegação entre questões">
+
+  <div class="anterior">
+
+    {atual > 1 ? (
+      <a href={endereco(atual - 1)}>
+        <small>QUESTÃO ANTERIOR</small>
+        <strong>← Questão {formatar(atual - 1)}</strong>
+      </a>
+    ) : (
+      <a href={`${base}/`}>
+        <small>BIBLIOTECA</small>
+        <strong>← Todas as questões</strong>
+      </a>
+    )}
+
+  </div>
+
+  <div class="progresso">
+
+    <small>PROGRESSO</small>
+
+    <strong>{atual} de {total}</strong>
+
+    <progress value={atual} max={total}></progress>
+
+  </div>
+
+  <div class="proxima">
+
+    {atual < total && (
+      atual < disponiveis ? (
+        <a href={endereco(atual + 1)}>
+          <small>PRÓXIMA QUESTÃO</small>
+          <strong>Questão {formatar(atual + 1)} →</strong>
+        </a>
+      ) : (
+        <div class="indisponivel">
+          <small>EM DESENVOLVIMENTO</small>
+          <strong>Questão {formatar(atual + 1)} →</strong>
+        </div>
+      )
+    )}
+
+  </div>
+
+</nav>
+
+<style>
+
+  .navegacao {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+    padding: 24px 0;
+    border-top: 1px solid #dbe3ea;
+  }
+
+  .navegacao a {
+    display: block;
+    text-decoration: none;
+    color: #225c85;
+  }
+
+  .navegacao a:hover {
+    color: #0d766e;
+  }
+
+  small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+
+  strong {
+    font-size: 16px;
+  }
+
+  .progresso {
+    text-align: center;
+  }
+
+  progress {
+    display: block;
+    width: 100%;
+    height: 7px;
+    margin-top: 10px;
+    accent-color: #0d766e;
+  }
+
+  .proxima {
+    text-align: right;
+  }
+
+  .indisponivel {
+    opacity: 0.45;
+  }
+
+  @media (max-width: 600px) {
+
+    .navegacao {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .progresso {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      margin-bottom: 12px;
+    }
+
+  }
+
+</style>
