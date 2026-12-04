@@ -12,7 +12,7 @@ npm run build
 npm run preview
 ```
 
-Abra a URL apresentada pelo Astro (normalmente `http://localhost:4321/matematica-comentada/`). Pare o servidor com Ctrl+C antes de iniciar outro comando.
+Abra a URL apresentada pelo Astro (normalmente `http://localhost:4321/`). Pare o servidor com Ctrl+C antes de iniciar outro comando.
 
 ## Conteúdo
 - `src/content/questao-01.md`: texto e equações.

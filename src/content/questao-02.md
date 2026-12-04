@@ -107,7 +107,7 @@ $$
 
 ### Representação gráfica do resultado
 
-![Reta numérica destacando o intervalo entre 2 e 4](/matematica-comentada/diagramas/questao-02-intervalo.svg)
+![Reta numérica destacando o intervalo entre 2 e 4](/diagramas/questao-02-intervalo.svg)
 
 *Figura 1 — Representação do intervalo numérico que contém o resultado da expressão.*
 
